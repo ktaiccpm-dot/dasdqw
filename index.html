@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>자리 뽑기 Ultimate Edition</title>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+rel="stylesheet"
+>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+
+    font-family:
+    'Noto Sans KR',
+    'Poppins',
+    sans-serif;
+}
+
+body{
+
+    min-height:100vh;
+
+    background:
+
+    radial-gradient(
+    circle at center,
+    #1e3a2f 0%,
+    #0f1f18 100%
+    );
+
+    color:white;
+
+    overflow-x:hidden;
+
+    padding:30px;
+}
+
+/* =========================
+   움직이는 네온 조명
+========================= */
+
+body::before{
+
+    content:\"\";
+
+    position:fixed;
+
+    width:700px;
+    height:700px;
+
+    border-radius:50%;
+
+    background:
+
+    radial-gradient(
+    circle,
+    rgba(16,185,129,.18),
+    transparent
+    );
+
+    top:-200px;
+    left:-200px;
+
+    animation:
+    glowMove
+    16s
+    linear
+    infinite;
+
+    pointer-events:none;
+
+    z-index:-1;
+}
+
+@keyframes glowMove{
+
+    0%{
+
+        transform:
+        translate(0,0);
+
+    }
+
+    50%{
+
+        transform:
+        translate(
+        700px,
+        300px
+        );
+
+    }
+
+    100%{
+
+        transform:
+        translate(0,0);
+
+    }
+}
+
+/* =========================
+   상단
+========================= */
+
+header{
+
+    text-align:center;
+
+    margin-bottom:25px;
+}
+
+h1{
+
+    font-size:44px;
+
+    font-weight:700;
+
+    letter-spacing:-1px;
+
+    text-shadow:
+
+    0 0 15px
+    rgba(16,185,129,.5);
+}
+
+.subtitle{
+
+    color:#a7f3d0;
+
+    margin-top:8px;
+
+    font-size:14px;
+
+    letter-spacing:3px;
+
+}
+
+/* =========================
+   버튼
+========================= */
+
+.control-panel{
+
+    text-align:center;
+
+    margin-bottom:15px;
+}
+
+.btn-draw{
+
+    border:none;
+
+    cursor:pointer;
+
+    border-radius:50px;
+
+    padding:
+
+    16px
+    50px;
+
+    font-size:25px;
+
+    font-weight:700;
+
+    color:white;
+
+    background:
+
+    linear-gradient(
+    135deg,
+    #10b981,
+    #059669
+    );
+
+    box-shadow:
+
+    0 0 20px
+    rgba(16,185,129,.6),
+
+    0 10px 30px
+    rgba(16,185,129,.35);
+
+    transition:.3s;
+}
+
+.btn-draw:hover{
+
+    transform:
+    translateY(-3px)
+    scale(1.03);
+
+}
+
+/* =========================
+   교실 앞
+========================= */
+
+.classroom-front{
+
+    width:100%;
+
+    max-width:1150px;
+
+    margin:0 auto 35px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    padding:
+
+    15px
+    30px;
+
+    border-radius:20px;
+
+    backdrop-filter:
+    blur(12px);
+
+    background:
+
+    rgba(255,255,255,.05);
+
+    border:
+
+    1px solid
+    rgba(255,255,255,.1);
+
+}
+
+.side-label{
+
+    color:#34d399;
+
+    font-weight:700;
+}
+
+.board-center{
+
+    font-size:24px;
+
+    font-weight:700;
+
+    letter-spacing:4px;
+
+}
+
+/* =========================
+   모둠 전체
+========================= */
+
+.grid-container{
+
+    width:100%;
+
+    max-width:1200px;
+
+    margin:auto;
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:35px;
+
+    flex-wrap:wrap;
+
+}
+
+/* =========================
+   모둠 페어 기본 및 가로 점선 스타일 (3~4, 5~6)
+========================= */
+
+.group-pair{
+
+    display:flex;
+
+    gap:20px;
+
+    padding:24px;
+
+    border-radius:25px;
+
+    backdrop-filter:
+    blur(16px);
+
+    background:
+
+    rgba(255,255,255,.04);
+
+    border:
+
+    1px solid
+    rgba(255,255,255,.08);
+
+    box-shadow:
+
+    0 15px 35px
+    rgba(0,0,0,.25);
+
+    position: relative;
+
+}
+
+/* 3~4, 5~6 중앙 가로 점선 */
+.group-pair.split-horizontal::after {
+    content: "";
+    position: absolute;
+    left: 24px;
+
+    width: calc(100% - 48px);
+    top: 50%;
+    border-top: 2px dashed rgba(16, 185, 129, 0.6);
+    pointer-events: none;
+
+}
+
+/* =========================
+   1~2구역 전용: 분할선
+   위치는 JS가 실제 크기 측정 후 style로 직접 주입
+========================= */
+
+.group-pair.custom-dashed-1-2 {
+    position: relative;
+
+}
+
+.divider-v,
+.divider-h-left,
+.divider-h-right {
+    position: absolute;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.divider-v {
+    width: 0;
+
+    border-left: 2px dashed rgba(16, 185, 129, 0.7);
+}
+
+.divider-h-left,
+.divider-h-right {
+    height: 0;
+
+    border-top: 2px dashed rgba(16, 185, 129, 0.7);
+}
+
+.group-column{
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    gap:12px;
+
+}
+
+/* =========================
+   좌석 기본 디자인 및 스케일 모션
+========================= */
+
+.seat{
+
+    width:110px;
+
+    height:75px;
+
+    border-radius:14px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    text-align:center;
+
+    padding:5px;
+
+    font-size:18px;
+
+    font-weight:700;
+
+    position:relative;
+
+    cursor:pointer;
+
+    user-select:none;
+
+    color: #ffffff;
+
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), 
+                border-color 0.3s ease, 
+                box-shadow 0.3s ease, 
+                background-color 0.3s ease;
+
+    backdrop-filter:
+    blur(10px);
+
+    background:
+
+    rgba(255,255,255,.06);
+
+    border:
+
+    2px solid
+    rgba(255,255,255,.12);
+
+    z-index: 1;
+}
+
+#main-classroom .seat:not(.hidden):hover {
+    transform: scale(1.12);
+    z-index: 5;
+    background: rgba(255, 255, 255, 0.12);
+
+    border-color: rgba(52, 211, 153, 0.6);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+
+}
+
+.seat.selected {
+    transform: scale(1.2) !important; 
+    border-color: #10b981 !important;
+
+    box-shadow: 0 0 15px rgba(16, 185, 129, 0.6), 0 10px 25px rgba(0, 0, 0, 0.4);
+
+    background: rgba(16, 185, 129, 0.15) !important;
+    z-index: 10 !important;
+}
+
+/* =========================
+   가림막 모드
+========================= */
+
+.seat.hidden{
+
+    background:#111827;
+
+    color: transparent;
+
+    border:
+
+    2px solid
+    rgba(255,255,255,.15);
+
+    box-shadow:
+
+    inset 0 0 20px
+    rgba(0,0,0,.8);
+}
+
+.seat.hidden::after{
+
+    content:"?";
+
+    position:absolute;
+
+    left:50%;
+    top:50%;
+
+    transform:
+    translate(-50%,-50%);
+
+    color: #ffffff;
+
+    font-size:40px;
+
+    font-weight:900;
+
+    text-shadow:
+
+    0 0 10px white,
+    0 0 20px white;
+
+}
+
+/* 공개 */
+
+.seat.revealed{
+    color: #ffffff;
+    animation:
+    revealPop
+    .4s ease;
+
+}
+
+@keyframes revealPop{
+
+    0%{
+        transform: scale(.7);
+
+    }
+
+    70%{
+        transform: scale(1.15);
+
+    }
+
+    100%{
+        transform: scale(1);
+
+    }
+}
+
+/* 뽑는 중 */
+
+.seat.active{
+
+    background:
+
+    linear-gradient(
+    135deg,
+    #10b981,
+    #34d399
+    );
+
+    color: white;
+
+    transform:
+    scale(1.08);
+
+    box-shadow:
+
+    0 0 15px
+    #10b981,
+
+    0 0 30px
+    #10b981;
+
+}
+
+/* =========================
+   교실 뒤
+========================= */
+
+.classroom-back{
+
+    max-width:1150px;
+
+    margin:
+
+    35px auto 0;
+
+    text-align:center;
+
+    padding:20px;
+
+    border-radius:20px;
+
+    backdrop-filter:
+    blur(12px);
+
+    background:
+
+    rgba(255,255,255,.05);
+
+    border:
+
+    1px solid
+    rgba(255,255,255,.1);
+
+    font-size:30px;
+
+    font-weight:700;
+
+    color:#d1fae5;
+
+}
+
+/* 이전 자리 입력 텍스트 상자 스타일 */
+.prev-seat-input {
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    text-align: center;
+    font-weight: 700;
+    font-size: 16px;
+    outline: none;
+}
+.prev-seat-input::placeholder {
+    color: rgba(255, 255, 255, 0.25);
+    font-weight: 400;
+    font-size: 14px;
+}
+
+/* =========================
+   모바일 최적화
+========================= */
+
+@media(max-width:900px){
+
+    body{
+        padding:15px;
+
+    }
+
+    h1{
+        font-size:30px;
+
+    }
+
+    .seat{
+        width:82px;
+        height:60px;
+        font-size:13px;
+
+    }
+
+    /* 모둠이 서로 겹치지 않고 세로로 정렬되도록 수정 */
+    .grid-container {
+        flex-direction: column;
+
+        align-items: center;
+    }
+
+    /* 상자 너비가 100%로 퍼져서 점선이 튀어나오는 문제 해결 */
+    .group-pair{
+        width: max-content;
+
+        justify-content:center;
+    }
+
+    .classroom-front{
+        font-size:14px;
+
+    }
+
+    .classroom-back{
+        font-size:20px;
+
+    }
+    
+    .prev-seat-input {
+        font-size: 13px;
+    }
+    .prev-seat-input::placeholder {
+        font-size: 11px;
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+    <h1>
+        자리 뽑기
+    </h1>
+
+    <div class="subtitle">
+        RANDOM SEAT DRAW SYSTEM
+    </div>
+
+</header>
+
+<div class="control-panel">
+
+    <button
+        class="btn-draw"
+        onclick="drawSeats()"
+    >
+        자리 뽑기
+    </button>
+
+</div>
+
+<div class="control-panel">
+    <button class="btn-draw" style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); font-size: 16px; padding: 10px 24px; box-shadow: none; border-radius: 12px;" onclick="togglePrevPanel()">
+        이전 자리 입력칸 열기 / 닫기
+    </button>
+</div>
+
+<div id="prev-panel-container" style="display: none; max-width: 1200px; margin: 0 auto 40px auto; padding: 25px; border: 3px dashed rgba(52, 211, 153, 0.4); border-radius: 24px; background: rgba(0,0,0,0.25);">
+    <h3 style="text-align: center; margin-bottom: 5px; color: #a7f3d0; font-size: 20px;">이전 자리 배치 입력 (동일 좌석 방지용)</h3>
+    <p style="text-align: center; font-size: 13px; color: #cbd5e1; margin-bottom: 25px;">
+        ※ 지난번 자리에 앉았던 학생 이름을 적어두면, 이번 추첨 시 <strong>해당 칸(동일한 위치)에 절대 다시 배정되지 않습니다.</strong>
+    </p>
+    
+    <div id="prev-classroom" class="grid-container">
+        <div class="group-pair custom-dashed-1-2">
+            <div class="divider-v"></div>
+            <div class="divider-h-left"></div>
+            <div class="divider-h-right"></div>
+            <div class="group-column">
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+            </div>
+            <div class="group-column">
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+            </div>
+        </div>
+
+        <div class="group-pair split-horizontal">
+            <div class="group-column">
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+            </div>
+            <div class="group-column">
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+            </div>
+        </div>
+
+        <div class="group-pair split-horizontal">
+            <div class="group-column">
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+            </div>
+            <div class="group-column">
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+                <div class="seat"><input type="text" class="prev-seat-input" placeholder="이름 입력"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="classroom-front">
+
+    <div class="side-label">
+        창가
+    </div>
+
+    <div class="board-center">
+  
+        교실 앞
+    </div>
+
+    <div class="side-label">
+        문
+    </div>
+
+</div>
+
+<div id="main-classroom" class="grid-container">
+
+    <div class="group-pair custom-dashed-1-2">
+        
+        <div class="divider-v"></div>
+        <div class="divider-h-left"></div>
+        <div class="divider-h-right"></div>
+
+        <div class="group-column">
+            <div class="seat"></div>
+        
+            <div class="seat"></div>
+            <div class="seat"></div>
+        </div>
+
+        <div class="group-column">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+        </div>
+
+    </div>
+
+    <div class="group-pair split-horizontal">
+
+        
+        <div class="group-column">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+        </div>
+
+        <div class="group-column">
+            <div class="seat"></div>
+            <div class="seat"></div>
+    
+            <div class="seat"></div>
+            <div class="seat"></div>
+        </div>
+
+    </div>
+
+    <div class="group-pair split-horizontal">
+
+        <div class="group-column">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+            
+            <div class="seat"></div>
+        </div>
+
+        <div class="group-column">
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+            <div class="seat"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="classroom-back">
+    사물함
+</div>
+
+<script>
+
+const students = [
+    "정지아나", "태아연", "김서온", "임시하",
+   
+    "권재아", "정예준", "정연우", "옥나경",
+    "마수현", "정서원", "윤지민", "강동은",
+    "장재윤", "최윤우", "장하연", "김나현",
+    "김민재", "이송하", "최다은", "정루완",
+    "이현진", "최유준"
+];
+
+let firstSelectedSeat = null;
+
+function shuffle(array){
+    const arr = [...array];
+    for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i],arr[j]] = [arr[j],arr[i]];
+    }
+    return arr;
+}
+
+// 이전 자리 설정 판 패널 열고 닫는 함수
+function togglePrevPanel() {
+    const panel = document.getElementById("prev-panel-container");
+    if (panel.style.display === "none") {
+        panel.style.display = "block";
+        updateDividers();
+    } else {
+        panel.style.display = "none";
+    }
+}
+
+async function drawSeats(){
+    if(firstSelectedSeat) {
+        firstSelectedSeat.classList.remove("selected");
+        firstSelectedSeat = null;
+    }
+
+    // 메인 배치판의 좌석들만 타겟팅하도록 수정
+    const seats = document.querySelectorAll("#main-classroom .seat");
+    seats.forEach(seat=>{
+        seat.className = "seat"; 
+        seat.textContent = "";
+    });
+
+    // 이전 자리 데이터 수집
+    const prevInputs = document.querySelectorAll(".prev-seat-input");
+    const prevNames = Array.from(prevInputs).map(input => input.value.trim());
+
+    // [핵심 제한 로직] 겹치는 자리가 없을 때까지 무작위 재배치 시도
+    let shuffled;
+    let attempts = 0;
+    let isValid = false;
+
+    while (!isValid && attempts < 5000) {
+        shuffled = shuffle(students);
+        isValid = true;
+        
+        for (let i = 0; i < shuffled.length; i++) {
+            // 해당 자리에 이전 학생 이름이 기입되어 있고, 그 이름이 새로 셔플된 이름과 정확히 같을 경우 무효 처리
+            if (prevNames[i] && shuffled[i] === prevNames[i]) {
+                isValid = false;
+                break;
+            }
+        }
+        attempts++;
+    }
+
+    // 예외 처리: 극단적인 스왑 불가능 상황 방지
+    if (!isValid) {
+        alert("이전 자리 배치를 제한하는 조건에 맞는 무작위 순열을 찾지 못했습니다. 입력하신 이름을 다시 확인해주세요.");
+        return;
+    }
+
+    for(let i=0; i<25; i++){
+        seats.forEach(seat=>{
+            seat.classList.add("active");
+            seat.textContent = students[Math.floor(Math.random() * students.length)];
+        });
+        await new Promise(resolve=>setTimeout(resolve, 70));
+    }
+
+    seats.forEach((seat,index)=>{
+        seat.classList.remove("active");
+        seat.textContent = shuffled[index];
+        seat.dataset.name = shuffled[index];
+        seat.classList.add("hidden");
+    });
+}
+
+document.addEventListener("click", function(e){
+    // 이전 설정 패널 영역 내부의 클릭은 메인 기능 작동에서 완전히 배제
+    if (e.target.closest("#prev-panel-container")) return;
+
+    const targetSeat = e.target;
+
+    if (!targetSeat.classList.contains("seat")) return;
+
+    if (targetSeat.classList.contains("hidden")) {
+        targetSeat.classList.remove("hidden");
+        targetSeat.classList.add("revealed");
+        return;
+    }
+
+    if (targetSeat.classList.contains("revealed")) {
+        if (firstSelectedSeat === targetSeat) {
+            targetSeat.classList.remove("selected");
+            firstSelectedSeat = null;
+        
+            return;
+        }
+
+        if (!firstSelectedSeat) {
+            firstSelectedSeat = targetSeat;
+            targetSeat.classList.add("selected");
+        } 
+        else {
+            const seat1 = firstSelectedSeat;
+            const seat2 = targetSeat;
+
+    
+            seat2.classList.add("selected");
+
+            setTimeout(() => {
+                const tempText = seat1.textContent;
+                const tempName = seat1.dataset.name;
+
+                seat1.textContent = seat2.textContent;
+                seat1.dataset.name = seat2.dataset.name;
+
+                seat2.textContent = tempText;
+                seat2.dataset.name = tempName;
+
+                seat1.classList.remove("selected");
+                seat2.classList.remove("selected");
+            }, 250);
+
+            firstSelectedSeat = null;
+        }
+    }
+});
+
+// 초기 로드 시 메인 배치판 좌석 텍스트만 청소
+document.querySelectorAll("#main-classroom .seat").forEach(seat=>{
+    seat.textContent = "";
+});
+
+function updateDividers() {
+    // 모든 1~2구역 전용 점선들을 찾아서(이전 판 포함) 업데이트하도록 수정
+    const pairs = document.querySelectorAll(".group-pair.custom-dashed-1-2");
+    
+    pairs.forEach(pair => {
+        const divV     = pair.querySelector(".divider-v");
+        const divHL    = pair.querySelector(".divider-h-left");
+        const divHR    = pair.querySelector(".divider-h-right");
+        if (!divV || !divHL || !divHR) return;
+
+        const cols = pair.querySelectorAll(".group-column");
+        if (cols.length < 2) return;
+
+        const leftCol  = cols[0];
+        const rightCol = cols[1];
+
+        const leftSeats  = leftCol.querySelectorAll(".seat");
+        const rightSeats = rightCol.querySelectorAll(".seat");
+        if (leftSeats.length < 2 || rightSeats.length < 2) return;
+
+        const pairRect   = pair.getBoundingClientRect();
+        const leftSeat1  = leftSeats[0].getBoundingClientRect();
+        const leftSeat2  = leftSeats[1].getBoundingClientRect();
+
+        const rightSeat1 = rightSeats[0].getBoundingClientRect();
+        const rightSeat2 = rightSeats[1].getBoundingClientRect();
+
+        const toRelY = (absY) => absY - pairRect.top;
+        const toRelX = (absX) => absX - pairRect.left;
+
+        const midX = toRelX((leftSeat1.right + rightSeat1.left) / 2);
+
+        const leftLineY  = toRelY((leftSeat2.bottom + leftSeats[2]?.getBoundingClientRect().top ?? leftSeat2.bottom) / 2);
+        const rightLineY = toRelY((rightSeat1.bottom + rightSeat2.top) / 2);
+
+        divV.style.left   = midX + "px";
+        divV.style.top    = rightLineY + "px";
+        divV.style.height = (leftLineY - rightLineY) + "px";
+
+        divHL.style.left  = toRelX(leftSeat1.left) + "px";
+        divHL.style.width = (midX - toRelX(leftSeat1.left)) + "px";
+        divHL.style.top   = leftLineY + "px";
+
+        divHR.style.left  = midX + "px";
+        divHR.style.width = (toRelX(rightSeat1.right) - midX) + "px";
+        divHR.style.top   = rightLineY + "px";
+    });
+}
+
+window.addEventListener("load",   updateDividers);
+window.addEventListener("resize", updateDividers);
+
+</script>
+
+</body>
+
+</html>
